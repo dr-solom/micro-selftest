@@ -1,6 +1,5 @@
 /* اختبر نفسك — الاقتصاد الجزئي */
-window.CHAPTERS=[{"id":"a1","n":1,"label":"ماهية الوقت وأهميته وكيفية قياسه","part":"time"},{"id":"a2","n":2,"label":"ماهية إدارة الوقت وأهميتها","part":"time"},{"id":"a3","n":3,"label":"اقتصاديات الوقت: المفهوم والحكم والخصائص","part":"time"},{"id":"a4","n":4,"label":"النماذج والنظريات والتطورات الحديثة","part":"time"},{"id":"a5","n":5,"label":"نظام الإنتاج في الوقت المحدد JIT","part":"time"},{"id":"a6","n":6,"label":"مستلزمات استثمار الوقت","part":"time"},{"id":"a7","n":7,"label":"فقر الوقت وفقر الاقتصاد","part":"time"},{"id":"b1","n":8,"label":"مفاهيم أساسية","part":"micro"},{"id":"b2","n":9,"label":"الطلب والعرض والتوازن","part":"micro"},{"id":"b3","n":10,"label":"المرونة","part":"micro"},{"id":"b4","n":11,"label":"تحليل سلوك المستهلك","part":"micro"},{"id":"b5","n":12,"label":"نظرية الإنتاج","part":"micro"},{"id":"b6","n":13,"label":"نظرية تكاليف الإنتاج","part":"micro"},{"id":"b7","n":14,"label":"الإيرادات وتوازن المنتج وأشكال السوق","part":"micro"},{"id":"b8","n":15,"label":"المنافسة الكاملة","part":"micro"},{"id":"b9","n":16,"label":"الاحتكار التام","part":"micro"}];
-
+window.CHAPTERS=[{"id": "a1", "num": 1, "label": "ماهية الوقت وأهميته وكيفية قياسه", "part": "time", "book": "اقتصاديات إدارة الوقت", "short": "الوقت"}, {"id": "a2", "num": 2, "label": "ماهية إدارة الوقت وأهميتها", "part": "time", "book": "اقتصاديات إدارة الوقت", "short": "الوقت"}, {"id": "a3", "num": 3, "label": "اقتصاديات الوقت: المفهوم والحكم والخصائص", "part": "time", "book": "اقتصاديات إدارة الوقت", "short": "الوقت"}, {"id": "a4", "num": 4, "label": "النماذج والنظريات والتطورات الحديثة", "part": "time", "book": "اقتصاديات إدارة الوقت", "short": "الوقت"}, {"id": "a5", "num": 5, "label": "نظام الإنتاج في الوقت المحدد JIT", "part": "time", "book": "اقتصاديات إدارة الوقت", "short": "الوقت"}, {"id": "a6", "num": 6, "label": "مستلزمات استثمار الوقت", "part": "time", "book": "اقتصاديات إدارة الوقت", "short": "الوقت"}, {"id": "a7", "num": 7, "label": "فقر الوقت وفقر الاقتصاد", "part": "time", "book": "اقتصاديات إدارة الوقت", "short": "الوقت"}, {"id": "b1", "num": 1, "label": "مفاهيم أساسية", "part": "micro", "book": "الاقتصاد الجزئي", "short": "الجزئي"}, {"id": "b2", "num": 2, "label": "الطلب والعرض والتوازن", "part": "micro", "book": "الاقتصاد الجزئي", "short": "الجزئي"}, {"id": "b3", "num": 3, "label": "المرونة", "part": "micro", "book": "الاقتصاد الجزئي", "short": "الجزئي"}, {"id": "b4", "num": 4, "label": "تحليل سلوك المستهلك", "part": "micro", "book": "الاقتصاد الجزئي", "short": "الجزئي"}, {"id": "b5", "num": 5, "label": "نظرية الإنتاج", "part": "micro", "book": "الاقتصاد الجزئي", "short": "الجزئي"}, {"id": "b6", "num": 6, "label": "نظرية تكاليف الإنتاج", "part": "micro", "book": "الاقتصاد الجزئي", "short": "الجزئي"}, {"id": "b7", "num": 7, "label": "الإيرادات وتوازن المنتج وأشكال السوق", "part": "micro", "book": "الاقتصاد الجزئي", "short": "الجزئي"}, {"id": "b8", "num": 8, "label": "المنافسة الكاملة", "part": "micro", "book": "الاقتصاد الجزئي", "short": "الجزئي"}, {"id": "b9", "num": 9, "label": "الاحتكار التام", "part": "micro", "book": "الاقتصاد الجزئي", "short": "الجزئي"}];
 /* بنك أسئلة جديد — الجزء التاني من المنهج: اقتصاديات إدارة الوقت (فصول a1–a3).
    كل سؤال مكتوب من محتوى الكتاب، بصياغة جديدة، مع تفسير الصح وتفسير كل اختيار غلط. */
 window.QB = window.QB || [];
@@ -1169,8 +1168,12 @@ window.CORE = (function () {
   })();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 
-  function chLabel(id) { for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i].id === id) return CHAPTERS[i].label; return id; }
-  function chN(id) { for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i].id === id) return CHAPTERS[i].n; return 99; }
+  function chOf(id) { for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i].id === id) return CHAPTERS[i]; return null; }
+  function chLabel(id) { var c = chOf(id); return c ? c.label : id; }
+  function chN(id) { var c = chOf(id); return c ? c.num : 99; }
+  function chBook(id) { var c = chOf(id); return c ? c.book : ''; }
+  function chFull(id) { var c = chOf(id); return c ? (c.book + ' — فصل ' + c.num + ': ' + c.label) : id; }
+  function chTag(id) { var c = chOf(id); return c ? ('فصل ' + c.num + ' — ' + c.short) : id; }
   function ideasFor(ch, kind) { return IDEAS.filter(function (x) { return x.ch === ch && (!kind || (x.kind || 'calc') === kind); }); }
   function chaptersOf(mode, cfg) {
     if (mode === 'all') return CHAPTERS.map(function (c) { return c.id; });
@@ -1318,7 +1321,7 @@ window.CORE = (function () {
     var out = [];
     CHAPTERS.forEach(function (c) {
       var s = S.stats.ch[c.id];
-      out.push({ id: c.id, num: c.n, label: c.label, part: c.part, n: s ? s.n : 0, r: s ? s.r : 0, p: (s && s.n) ? Math.round(100 * s.r / s.n) : null });
+      out.push({ id: c.id, num: c.num, book: c.book, short: c.short, label: c.label, part: c.part, n: s ? s.n : 0, r: s ? s.r : 0, p: (s && s.n) ? Math.round(100 * s.r / s.n) : null });
     });
     return out;
   }
@@ -1348,7 +1351,7 @@ window.CORE = (function () {
 
   return {
     S: S, save: save, CHAPTERS: CHAPTERS, IDEAS: IDEAS, QB: QB,
-    chLabel: chLabel, chN: chN, ideasFor: ideasFor, chaptersOf: chaptersOf,
+    chLabel: chLabel, chN: chN, chBook: chBook, chFull: chFull, chTag: chTag, ideasFor: ideasFor, chaptersOf: chaptersOf,
     buildExam: buildExam, startExam: startExam, answer: answer, finishExam: finishExam,
     clearRun: clearRun, practiceIdea: practiceIdea, chapterStats: chapterStats,
     ideaStats: ideaStats, totals: totals, resetTheoryCycle: resetTheoryCycle, makeGen: makeGen, practiceCount: practiceCount
@@ -1399,7 +1402,7 @@ window.CORE = (function () {
   function scopeLabel(run) {
     if (run.mode === 'all') return 'امتحان شامل على المنهج كله';
     if (run.mode === 'practice') return 'تدريب على فكرة: ' + (run.practice ? run.practice.idea : '');
-    if (run.chapters.length === 1) return 'امتحان فصل: ' + C.chLabel(run.chapters[0]);
+    if (run.chapters.length === 1) return 'امتحان فصل: ' + C.chFull(run.chapters[0]);
     return 'امتحان على ' + run.chapters.length + ' فصول';
   }
 
@@ -1413,7 +1416,7 @@ window.CORE = (function () {
         groups[c.part] = h('optgroup', { label: parts[c.part] || c.part });
         sel.appendChild(groups[c.part]);
       }
-      var o = h('option', { value: c.id, text: 'فصل ' + c.n + ': ' + c.label });
+      var o = h('option', { value: c.id, text: 'فصل ' + c.num + ': ' + c.label });
       if (S.cfg.ch === c.id) o.selected = true;
       groups[c.part].appendChild(o);
     });
@@ -1511,7 +1514,7 @@ window.CORE = (function () {
       h('div', { class: 'qmeta' }, [
         h('span', { class: 'tag ' + typeClass(q), text: typeLabel(q) }),
         h('span', { class: 'tag ' + dClass(q.d), text: dLabel(q.d) }),
-        h('span', { class: 'tag', text: 'فصل ' + C.chN(q.ch) })
+        h('span', { class: 'tag', text: C.chTag(q.ch) })
       ]),
       h('p', { class: 'qtext', text: q.q }),
       q.fig ? h('div', { class: 'figbox', html: q.fig }) : null,
@@ -1620,7 +1623,7 @@ window.CORE = (function () {
     var rows = Object.keys(per).map(function (ch) {
       var o = per[ch], pc = Math.round(100 * o.r / o.n), st = statusOf(pc, o.n);
       return h('div', { class: 'rowline' }, [
-        h('div', { class: 'nm', text: C.chLabel(ch) }),
+        h('div', { class: 'nm', text: C.chFull(ch) }),
         h('span', { class: 'small', text: o.r + '/' + o.n }),
         h('span', { class: 'pill ' + st.c, text: pc + '٪' })
       ]);
@@ -1642,7 +1645,7 @@ window.CORE = (function () {
       var kids = [
         h('div', { class: 'qmeta' }, [
           h('span', { class: 'tag ' + typeClass(q), text: typeLabel(q) }),
-          h('span', { class: 'tag', text: 'فصل ' + C.chN(q.ch) }),
+          h('span', { class: 'tag', text: C.chTag(q.ch) }),
           h('span', { class: 'tag ' + (r ? (r.k ? 'd1' : 'd3') : 'd2'), text: r ? (r.k ? 'صح' : 'غلط') : 'فاضي' })
         ]),
         h('p', { class: 'qtext', text: q.q }),
@@ -1692,7 +1695,7 @@ window.CORE = (function () {
       return h('div', { class: 'rowline' }, [
         h('div', { class: 'nm' }, [
           h('div', { text: x.label }),
-          h('div', { class: 'small muted', text: 'فصل ' + C.chN(x.ch) + ' — ' + C.chLabel(x.ch) })
+          h('div', { class: 'small muted', text: C.chFull(x.ch) })
         ]),
         h('span', { class: 'pill r', text: pctStr(x.p) }),
         h('button', { class: 'btn small light', text: (C.practiceCount(x.ch, x.label) || 4) + ' أسئلة', onclick: function () { practice(x.ch, x.label); } })
@@ -1703,7 +1706,7 @@ window.CORE = (function () {
     if (weakChs.length) {
       add(h('section', { class: 'card' }, [h('h2', { text: 'فصول محتاجة مراجعة من الكتاب' })].concat(weakChs.map(function (c) {
         return h('div', { class: 'rowline' }, [
-          h('div', { class: 'nm', text: 'فصل ' + c.num + ': ' + c.label }),
+          h('div', { class: 'nm' }, [h('div', { text: 'فصل ' + c.num + ': ' + c.label }), h('div', { class: 'small muted', text: c.book })]),
           h('span', { class: 'pill r', text: c.p + '٪' }),
           h('button', { class: 'btn small light', text: 'امتحان الفصل', onclick: function () { S.cfg.ch = c.id; C.save(); start('chapter'); } })
         ]);
@@ -1723,7 +1726,7 @@ window.CORE = (function () {
     var rows = chs.map(function (c) {
       var st = statusOf(c.p, c.n);
       return h('div', { class: 'rowline' }, [
-        h('div', { class: 'nm' }, [h('div', { text: 'فصل ' + c.num + ': ' + c.label })]),
+        h('div', { class: 'nm' }, [h('div', { text: 'فصل ' + c.num + ': ' + c.label }), h('div', { class: 'small muted', text: c.book })]),
         h('span', { class: 'small', text: c.n ? (c.r + '/' + c.n) : '' }),
         h('div', { class: 'bar' }, [h('i', { class: st.bar, style: 'width:' + (c.p || 0) + '%' })]),
         h('span', { class: 'pill ' + st.c, text: pctStr(c.p) })
@@ -1759,7 +1762,7 @@ window.CORE = (function () {
       var m = S.mistakes[k];
       add(h('section', { class: 'card' }, [
         h('div', { class: 'qmeta' }, [
-          h('span', { class: 'tag', text: 'فصل ' + C.chN(m.ch) }),
+          h('span', { class: 'tag', text: C.chTag(m.ch) }),
           h('span', { class: 'tag', text: m.idea }),
           h('span', { class: 'tag d3', text: 'مرة ' + m.times })
         ]),
@@ -1784,7 +1787,7 @@ window.CORE = (function () {
       add(h('section', { class: 'card' }, [
         h('div', { class: 'rowline' }, [
           h('div', { class: 'nm' }, [
-            h('div', { text: rec.mode === 'all' ? 'امتحان شامل' : (rec.chapters.length === 1 ? C.chLabel(rec.chapters[0]) : rec.chapters.length + ' فصول') }),
+            h('div', { text: rec.mode === 'all' ? 'امتحان شامل' : (rec.chapters.length === 1 ? C.chFull(rec.chapters[0]) : rec.chapters.length + ' فصول') }),
             h('div', { class: 'small muted', text: dateStr(rec.at) + ' — ' + rec.right + '/' + rec.count })
           ]),
           h('span', { class: 'pill ' + st.c, text: p + '٪' }),
