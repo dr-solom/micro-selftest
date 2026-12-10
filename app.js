@@ -1318,7 +1318,7 @@ window.CORE = (function () {
     var out = [];
     CHAPTERS.forEach(function (c) {
       var s = S.stats.ch[c.id];
-      out.push({ id: c.id, label: c.label, part: c.part, n: s ? s.n : 0, r: s ? s.r : 0, p: (s && s.n) ? Math.round(100 * s.r / s.n) : null });
+      out.push({ id: c.id, num: c.n, label: c.label, part: c.part, n: s ? s.n : 0, r: s ? s.r : 0, p: (s && s.n) ? Math.round(100 * s.r / s.n) : null });
     });
     return out;
   }
@@ -1703,7 +1703,7 @@ window.CORE = (function () {
     if (weakChs.length) {
       add(h('section', { class: 'card' }, [h('h2', { text: 'فصول محتاجة مراجعة من الكتاب' })].concat(weakChs.map(function (c) {
         return h('div', { class: 'rowline' }, [
-          h('div', { class: 'nm', text: 'فصل ' + c.n + ': ' + c.label }),
+          h('div', { class: 'nm', text: 'فصل ' + c.num + ': ' + c.label }),
           h('span', { class: 'pill r', text: c.p + '٪' }),
           h('button', { class: 'btn small light', text: 'امتحان الفصل', onclick: function () { S.cfg.ch = c.id; C.save(); start('chapter'); } })
         ]);
@@ -1723,7 +1723,7 @@ window.CORE = (function () {
     var rows = chs.map(function (c) {
       var st = statusOf(c.p, c.n);
       return h('div', { class: 'rowline' }, [
-        h('div', { class: 'nm' }, [h('div', { text: 'فصل ' + c.n + ': ' + c.label })]),
+        h('div', { class: 'nm' }, [h('div', { text: 'فصل ' + c.num + ': ' + c.label })]),
         h('span', { class: 'small', text: c.n ? (c.r + '/' + c.n) : '' }),
         h('div', { class: 'bar' }, [h('i', { class: st.bar, style: 'width:' + (c.p || 0) + '%' })]),
         h('span', { class: 'pill ' + st.c, text: pctStr(c.p) })
