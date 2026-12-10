@@ -856,7 +856,7 @@ window.GEN = (function () {
     var xmax = cfg.xmax, ymax = cfg.ymax, gx = cfg.gx || 2, gy = cfg.gy || 2;
     function X(x) { return pl + (x / xmax) * (W - pl - pr); }
     function Y(y) { return H - pb - (y / ymax) * (H - pt - pb); }
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (cfg.alt || 'رسم بياني') + '" style="direction:ltr">';
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (cfg.alt || 'رسم بياني') + '" style="direction:ltr;font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,Arial,sans-serif">';
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fffdf4"/>';
     for (var x = gx; x <= xmax; x += gx) s += '<line x1="' + X(x) + '" y1="' + Y(0) + '" x2="' + X(x) + '" y2="' + Y(ymax) + '" stroke="' + GRID + '" stroke-width="1"/>';
     for (var y = gy; y <= ymax; y += gy) s += '<line x1="' + X(0) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="' + GRID + '" stroke-width="1"/>';
@@ -1046,7 +1046,7 @@ window.GEN = (function () {
     var xmax = cfg.xmax, ymax = cfg.ymax, gx = cfg.gx || 2, gy = cfg.gy || 2;
     function X(x) { return pl + (x / xmax) * (W - pl - pr); }
     function Y(y) { return H - pb - (y / ymax) * (H - pt - pb); }
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (cfg.alt || 'رسم بياني') + '" style="direction:ltr">';
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (cfg.alt || 'رسم بياني') + '" style="direction:ltr;font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,Arial,sans-serif">';
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fffdf4"/>';
     for (var x = gx; x <= xmax; x += gx) s += '<line x1="' + X(x) + '" y1="' + Y(0) + '" x2="' + X(x) + '" y2="' + Y(ymax) + '" stroke="' + GRID + '" stroke-width="1"/>';
     for (var y = gy; y <= ymax; y += gy) s += '<line x1="' + X(0) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="' + GRID + '" stroke-width="1"/>';
