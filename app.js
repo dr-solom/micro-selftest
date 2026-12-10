@@ -886,9 +886,9 @@ window.GEN = (function () {
     var b = 2, d = 2, P = r.int(3, 8), Q = r.int(Math.max(2 * P + 2, 6), 18);
     var a = Q + b * P, c = Q - d * P, ymax = 10, xmax = Math.ceil((Math.max(a, c + d * ymax) + 2) / 2) * 2;
     var f = svg({ xmax: xmax, ymax: ymax, alt: 'منحنى طلب نازل ومنحنى عرض صاعد بيتقاطعوا', lines: [
-      { pts: [[a, 0], [0, a / b]], color: RED, label: 'ط' },
-      { pts: [[c, 0], [c + d * ymax, ymax]], color: GRN, label: 'ع' }
-    ], marks: [{ x: Q, y: P, label: 'ت' }] });
+      { pts: [[a, 0], [0, a / b]], color: RED, label: 'الطلب' },
+      { pts: [[c, 0], [c + d * ymax, ymax]], color: GRN, label: 'العرض' }
+    ], marks: [{ x: Q, y: P, label: 'التوازن' }] });
     var q = 'من الرسم البياني (ط = الطلب، ع = العرض): ما كمية التوازن؟';
     return buildNum(q, Q, [
       { v: P, why: 'ده سعر التوازن، والسؤال بيطلب الكمية كمان.' },
@@ -903,9 +903,9 @@ window.GEN = (function () {
     var a = Q + b * P, c = Q - d * P, Pf = P + 2, ymax = 10;
     var xmax = Math.ceil((Math.max(a, c + d * ymax) + 2) / 2) * 2;
     var f = svg({ xmax: xmax, ymax: ymax, alt: 'منحنى طلب وعرض مع خط سعر أدنى أعلى من التوازن', lines: [
-      { pts: [[a, 0], [0, a / b]], color: RED, label: 'ط' },
-      { pts: [[c, 0], [c + d * ymax, ymax]], color: GRN, label: 'ع' },
-      { pts: [[0, Pf], [xmax, Pf]], color: GLD, dash: 1, label: 'س' }
+      { pts: [[a, 0], [0, a / b]], color: RED, label: 'الطلب' },
+      { pts: [[c, 0], [c + d * ymax, ymax]], color: GRN, label: 'العرض' },
+      { pts: [[0, Pf], [xmax, Pf]], color: GLD, dash: 1, label: 'السعر' }
     ], marks: [{ x: Q, y: P }] });
     var q = 'الرسم يوضح سوقًا حددت فيه الحكومة سعرًا أدنى (الخط المنقّط) أعلى من سعر التوازن. ماذا يحدث في السوق؟';
     var w = [
@@ -923,9 +923,9 @@ window.GEN = (function () {
     var ymax = 10, xmax = Math.ceil((Math.max(a2, c + d * ymax) + 2) / 2) * 2;
     var P2 = Math.round((a2 - c) / (b + d)), Q2 = a2 - b * P2;
     var f = svg({ xmax: xmax, ymax: ymax, alt: 'منحنى طلب أول ومنحنى طلب تاني منقول لليمين مع منحنى عرض', lines: [
-      { pts: [[a, 0], [0, a / b]], color: RED, dash: 1, label: 'ط١' },
-      { pts: [[a2, 0], [0, a2 / b]], color: RED, label: 'ط٢' },
-      { pts: [[c, 0], [c + d * ymax, ymax]], color: GRN, label: 'ع' }
+      { pts: [[a, 0], [0, a / b]], color: RED, dash: 1, label: 'الطلب ١' },
+      { pts: [[a2, 0], [0, a2 / b]], color: RED, label: 'الطلب ٢' },
+      { pts: [[c, 0], [c + d * ymax, ymax]], color: GRN, label: 'العرض' }
     ], marks: [{ x: Q, y: P }, { x: Q2, y: P2 }] });
     var q = 'انتقل منحنى الطلب من (ط١) إلى (ط٢) مع ثبات منحنى العرض. ماذا حدث لسعر التوازن وكمية التوازن؟';
     var w = [
@@ -943,8 +943,8 @@ window.GEN = (function () {
     var steep = [[Q0 + 2, 0], [Q0 - 2, ymax]];
     var flat = [[xmax - 2, 0], [0, ymax - 1]];
     var f = svg({ xmax: xmax, ymax: ymax, alt: 'منحنيان للطلب يتقاطعان: أحدهما شديد الانحدار والآخر قليل الانحدار', lines: [
-      { pts: steep, color: RED, label: 'ط١' },
-      { pts: flat, color: GRN, label: 'ط٢' }
+      { pts: steep, color: RED, label: 'الطلب ١' },
+      { pts: flat, color: GRN, label: 'الطلب ٢' }
     ], marks: [{ x: Q0, y: P0 }] });
     var q = 'الرسم يوضح منحنيَي طلب يتقاطعان في نفس النقطة. أي المنحنيين أكثر مرونة عند هذه النقطة؟';
     var w = [
@@ -964,9 +964,9 @@ window.GEN = (function () {
     function mc(q) { return v + 2 * w2 * q; }
     function pts(fn, from) { var out = []; for (var q = from; q <= xmax; q += 0.5) out.push([q, fn(q)]); return out; }
     var f = svg({ xmax: xmax, ymax: ymax, alt: 'ثلاثة منحنيات تكاليف: متوسطة كلية ومتوسطة متغيرة وحدية', lines: [
-      { pts: pts(ac, 1), color: RED, label: 'أ' },
-      { pts: pts(avc, 1), color: GRN, label: 'ب' },
-      { pts: pts(mc, 1), color: INK, label: 'ج' }
+      { pts: pts(ac, 1), color: RED, label: '١' },
+      { pts: pts(avc, 1), color: GRN, label: '٢' },
+      { pts: pts(mc, 1), color: INK, label: '٣' }
     ] });
     var q = 'في الرسم ثلاثة منحنيات تكاليف (أ، ب، ج). أي منحنى يمثل التكلفة الحدية؟';
     var w = [
@@ -984,7 +984,7 @@ window.GEN = (function () {
     var ymax = Math.ceil((a * Q / 2) / 5) * 5;
     function tr(q) { return a * q - b * q * q; }
     var out = []; for (var q = 0; q <= xmax; q += 0.5) out.push([q, tr(q)]);
-    var f = svg({ xmax: xmax, ymax: ymax, gx: 2, gy: Math.max(5, Math.round(ymax / 5)), alt: 'منحنى إيراد كلي على شكل قوس', lines: [{ pts: out, color: GRN, label: 'إك' }], marks: [{ x: Q, y: tr(Q) }], ylabel: 'الإيراد الكلي' });
+    var f = svg({ xmax: xmax, ymax: ymax, gx: 2, gy: Math.max(5, Math.round(ymax / 5)), alt: 'منحنى إيراد كلي على شكل قوس', lines: [{ pts: out, color: GRN, label: 'الإيراد الكلي' }], marks: [{ x: Q, y: tr(Q) }], ylabel: 'الإيراد الكلي' });
     var q = 'منحنى الإيراد الكلي في الرسم. عند أي كمية يصل الإيراد الكلي إلى أقصاه؟';
     return buildNum(q, Q, [
       { v: 2 * Q, why: 'ده المكان اللي بيرجع فيه الإيراد لصفر.' },
@@ -999,8 +999,8 @@ window.GEN = (function () {
     function mc(q) { return c + d * q; }
     var out = []; for (var q = 0; q <= xmax; q += 0.5) out.push([q, mc(q)]);
     var f = svg({ xmax: xmax, ymax: ymax, gx: 2, gy: Math.max(2, Math.round(ymax / 6)), alt: 'خط طلب أفقي لمنشأة في منافسة كاملة مع منحنى تكلفة حدية صاعد', lines: [
-      { pts: [[0, P], [xmax, P]], color: GLD, label: 'س' },
-      { pts: out, color: INK, label: 'تح' }
+      { pts: [[0, P], [xmax, P]], color: GLD, label: 'السعر' },
+      { pts: out, color: INK, label: 'التكلفة الحدية' }
     ], marks: [{ x: Q, y: P }] });
     var q = 'منشأة في منافسة كاملة: الخط الأفقي هو السعر السائد، والمنحنى الصاعد هو التكلفة الحدية. ما الكمية التي تعظّم ربحها؟';
     return buildNum(q, Q, [
@@ -1018,9 +1018,9 @@ window.GEN = (function () {
     var xmax = a, ymax = a;
     var P = a - b * Q;
     var f = svg({ xmax: xmax, ymax: ymax, gx: Math.max(4, Math.round(xmax / 6)), gy: Math.max(4, Math.round(ymax / 6)), alt: 'منحنى طلب نازل ومنحنى إيراد حدي أشد انحدارًا وخط تكلفة حدية أفقي', lines: [
-      { pts: [[0, a], [a, 0]], color: RED, label: 'ط' },
-      { pts: [[0, a], [a / 2, 0]], color: INK, dash: 1, label: 'تحح' },
-      { pts: [[0, c], [xmax, c]], color: GRN, label: 'تح' }
+      { pts: [[0, a], [a, 0]], color: RED, label: 'الطلب' },
+      { pts: [[0, a], [a / 2, 0]], color: INK, dash: 1, label: 'الإيراد الحدي' },
+      { pts: [[0, c], [xmax, c]], color: GRN, label: 'التكلفة الحدية' }
     ], marks: [{ x: Q, y: c }] });
     var q = 'محتكر: (ط) منحنى الطلب، (تحح) الإيراد الحدي، (تح) التكلفة الحدية الثابتة. ما الكمية التي تعظّم ربحه؟';
     return buildNum(q, Q, [
@@ -1079,9 +1079,9 @@ window.GEN = (function () {
     var Y0 = B1 + 4, X0 = A2 + 4;
     var xmax = X0 + 4, ymax = Y0 + 4, g = Math.max(2, Math.round(Math.max(xmax, ymax) / 6));
     var f = svg({ xmax: xmax, ymax: ymax, gx: g, gy: g, alt: 'منحنى إمكانيات إنتاج مقعّر عليه نقطتان معلّمتان',
-      xlabel: 'السلعة أ', ylabel: 'السلعة ب',
-      lines: [{ pts: [[0, Y0], [A1, B1], [A2, B2], [X0, 0]], color: INK, label: 'م إ' }],
-      marks: [{ x: A1, y: B1, label: 'ن١' }, { x: A2, y: B2, label: 'ن٢' }] });
+      xlabel: 'السلعة الأولى', ylabel: 'السلعة الثانية',
+      lines: [{ pts: [[0, Y0], [A1, B1], [A2, B2], [X0, 0]], color: INK, label: 'منحنى الإمكانيات' }],
+      marks: [{ x: A1, y: B1, label: '١' }, { x: A2, y: B2, label: '٢' }] });
     var q = 'منحنى إمكانيات الإنتاج: المحور الأفقي السلعة (أ) والرأسي السلعة (ب). النقطة (ن١) عند ' + ar(A1) + ' من (أ) و' + ar(B1) + ' من (ب)، والنقطة (ن٢) عند ' + ar(A2) + ' من (أ) و' + ar(B2) + ' من (ب). ما تكلفة الفرصة البديلة للوحدة الواحدة من السلعة (أ) بين النقطتين؟';
     return buildNum(q, s, [
       { v: u, why: 'ده عدد الوحدات اللي زادت من (أ) مش التضحية.' },
@@ -1105,11 +1105,11 @@ window.GEN = (function () {
     }
     var g = Math.max(2, Math.round(Math.max(xmax, ymax) / 6));
     var f = svg({ xmax: xmax, ymax: ymax, gx: g, gy: g, alt: 'خط ميزانية نازل ومنحنى سواء مقعّر يتقابلان في نقطة تماس',
-      xlabel: 'السلعة س', ylabel: 'السلعة ص',
+      xlabel: 'السلعة الأولى', ylabel: 'السلعة الثانية',
       lines: [
-        { pts: [[0, Yint], [Xint, 0]], color: RED, label: 'م' },
-        { pts: pts, color: GRN, label: 'سو' }
-      ], marks: [{ x: Qx, y: Qy, label: 'أ' }] });
+        { pts: [[0, Yint], [Xint, 0]], color: RED, label: 'خط الميزانية' },
+        { pts: pts, color: GRN, label: 'منحنى السواء' }
+      ], marks: [{ x: Qx, y: Qy, label: '١' }] });
     var q = 'الرسم: (م) خط الميزانية و(سو) منحنى السواء، والنقطة (أ) هي نقطة التماس. سعر (س) = ' + ar(px) + ' جنيه وسعر (ص) = ' + ar(py) + ' جنيه والدخل = ' + ar(I) + ' جنيه. ما الكمية التي يشتريها المستهلك من السلعة (س) عند التوازن؟';
     return buildNum(q, Qx, [
       { v: Xint, why: 'ده أكبر عدد ممكن من (س) لو صرف الدخل كله عليها، مش اختيار التوازن.' },
@@ -1126,7 +1126,7 @@ window.GEN = (function () {
     var pts = tp.map(function (v, i) { return [i, v]; });
     var f = svg({ xmax: xmax, ymax: ymax, gx: 1, gy: gy, alt: 'منحنى ناتج كلي صاعد بمعدل متزايد ثم متناقص مع نقطتين معلّمتين',
       xlabel: 'عدد العمال', ylabel: 'الناتج الكلي',
-      lines: [{ pts: pts, color: INK, label: 'ن ك' }],
+      lines: [{ pts: pts, color: INK, label: 'الناتج الكلي' }],
       marks: [{ x: 3, y: tp[3], label: ar(tp[3]) }, { x: 4, y: tp[4], label: ar(tp[4]) }] });
     var q = 'من الرسم: المحور الأفقي عدد العمال والرأسي الناتج الكلي. النقطتان المعلّمتان عند العامل الثالث والرابع. ما الناتج الحدي للعامل الرابع؟';
     return buildNum(q, tp[4] - tp[3], [
