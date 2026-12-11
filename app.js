@@ -417,11 +417,9 @@ window.FIG = (function () {
 
     var xl = cfg.xlabel || 'الكمية', yl = cfg.ylabel || 'السعر';
     s += '<text x="' + R + '" y="' + (B + 30) + '" font-size="10.5" fill="' + GRN + '" text-anchor="end">' + xl + '</text>';
-    s += '<text x="' + (L + 6) + '" y="' + (T + 12) + '" font-size="10.5" fill="' + GRN + '" text-anchor="start">' + yl + '</text>';
 
     var boxes = [];
     function keep(b) { boxes.push({ x1: b.x1 - 1.5, y1: b.y1 - 1.5, x2: b.x2 + 1.5, y2: b.y2 + 1.5 }); }
-    keep(boxOf(L + 6, T + 12, tw(yl, 10.5), 10.5, 'start'));
     keep(boxOf(R, B + 30, tw(xl, 10.5), 10.5, 'end'));
 
     var segs = [];
@@ -490,6 +488,10 @@ window.FIG = (function () {
         ' fill="' + (color || INK) + '" text-anchor="' + best.anc + '" paint-order="stroke" stroke="' + PAPER + '" stroke-width="3">' + txt + '</text>';
       return best;
     }
+
+    var ylAnchors = [];
+    for (var ya = 0; ya < 7; ya++) ylAnchors.push([L + 6, T + 12 + ya * 16]);
+    place(yl, L + 6, T + 12, 10.5, 0, GRN, ylAnchors);
 
     (cfg.lines || []).forEach(function (ln, li) {
       if (!ln.label) return;
