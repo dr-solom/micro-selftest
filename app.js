@@ -338,6 +338,104 @@ QB.push(
 {ch:'b9',idea:'التجمعات الاحتكارية',k:'mcq',d:2,q:'الكونسورتيوم هو:',o:['تجمع يضم شركات كبيرة لمواجهة طلب كبير يفوق قدرة كل منها على حدة','اتفاق على تقسيم الأسواق','اندماج دائم','اتحاد عمالي'],a:0,why:'الكونسورتيوم تجمع مؤقت لتنفيذ طلب كبير.',w:['','تقسيم الأسواق من سمات الكارتل.','الاندماج الدائم ترست.','الاتحاد العمالي مش كونسورتيوم.']}
 );
 
+/* رسم بياني مشترك: كل النصوص جوه الإطار، والتسميات مش فوق الخطوط ولا فوق بعضها. */
+window.FIG = (function () {
+  'use strict';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  var INK = '#2a2118', GRN = '#1f6b4f', RED = '#b0563c', GLD = '#c9a227', GRID = '#e3dccb', PAPER = '#fffdf4';
+
+  function svg(cfg) {
+    var W = 330, H = 252, pl = 46, pr = 16, pt = 32, pb = 38;
+    var xmax = cfg.xmax, ymax = cfg.ymax, gx = cfg.gx || 2, gy = cfg.gy || 2;
+    var L = pl, R = W - pr, T = pt, B = H - pb;
+    function X(x) { return L + (x / xmax) * (R - L); }
+    function Y(y) { return B - (y / ymax) * (B - T); }
+    function tw(t, fs) { return t.length * (fs || 10.5) * 0.54; }
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (cfg.alt || 'رسم بياني') + '" style="direction:ltr">';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + PAPER + '"/>';
+    for (var x = gx; x <= xmax; x += gx) s += '<line x1="' + X(x) + '" y1="' + B + '" x2="' + X(x) + '" y2="' + T + '" stroke="' + GRID + '" stroke-width="1"/>';
+    for (var y = gy; y <= ymax; y += gy) s += '<line x1="' + L + '" y1="' + Y(y) + '" x2="' + R + '" y2="' + Y(y) + '" stroke="' + GRID + '" stroke-width="1"/>';
+    s += '<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="' + INK + '" stroke-width="2"/>';
+    s += '<line x1="' + L + '" y1="' + B + '" x2="' + L + '" y2="' + T + '" stroke="' + INK + '" stroke-width="2"/>';
+    for (var t = gx; t <= xmax; t += gx) s += '<text x="' + X(t) + '" y="' + (B + 14) + '" font-size="10" fill="' + INK + '" text-anchor="middle">' + ar(t) + '</text>';
+    for (var u = gy; u <= ymax; u += gy) s += '<text x="' + (L - 6) + '" y="' + (Y(u) + 3) + '" font-size="10" fill="' + INK + '" text-anchor="end">' + ar(u) + '</text>';
+
+    // تسمية المحور الأفقي جوه الإطار من تحت
+    s += '<text x="' + R + '" y="' + (B + 30) + '" font-size="10.5" fill="' + GRN + '" text-anchor="end">' + (cfg.xlabel || 'الكمية') + '</text>';
+    // تسمية المحور الرأسي جوه الإطار من فوق، مش على الحرف
+    s += '<text x="' + (L + 6) + '" y="' + (T + 12) + '" font-size="10.5" fill="' + GRN + '" text-anchor="start">' + (cfg.ylabel || 'السعر') + '</text>';
+
+    var boxes = [{ x1: L + 6, y1: T + 2, x2: L + 6 + tw(cfg.ylabel || 'السعر'), y2: T + 14 }];
+    function hits(b) {
+      for (var i = 0; i < boxes.length; i++) {
+        var o = boxes[i];
+        if (!(b.x2 < o.x1 - 2 || b.x1 > o.x2 + 2 || b.y2 < o.y1 - 2 || b.y1 > o.y2 + 2)) return true;
+      }
+      return false;
+    }
+
+    (cfg.lines || []).forEach(function (ln, li) {
+      var d = ln.pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
+      s += '<path d="' + d + '" fill="none" stroke="' + (ln.color || INK) + '" stroke-width="2.4"' + (ln.dash ? ' stroke-dasharray="6 4"' : '') + '/>';
+      if (ln.label) {
+        var pts = ln.pts, f = (typeof ln.lf === 'number') ? ln.lf : (0.55 + 0.12 * (li % 3));
+        var idx = Math.max(0, Math.min(pts.length - 1, Math.round(f * (pts.length - 1))));
+        var lx = X(pts[idx][0]), ly = Y(pts[idx][1]);
+        var w = tw(ln.label), fs = 10.5, drawn = false;
+        var tries = [[8, -7, 'start'], [-8, -7, 'end'], [8, 13, 'start'], [-8, 13, 'end'], [8, -20, 'start'], [-8, -20, 'end']];
+        for (var k = 0; k < tries.length; k++) {
+          var dx = tries[k][0], dy = tries[k][1], anc = tries[k][2];
+          var x1 = anc === 'start' ? lx + dx : lx + dx - w;
+          var box = { x1: x1, y1: ly + dy - 10, x2: x1 + w, y2: ly + dy + 3 };
+          var inside = box.x1 >= L + 2 && box.x2 <= R - 2 && box.y1 >= T + 2 && box.y2 <= B - 2;
+          if (inside && !hits(box)) {
+            boxes.push(box);
+            s += '<text x="' + (lx + dx) + '" y="' + (ly + dy) + '" font-size="' + fs + '" font-weight="700" fill="' + (ln.color || INK) + '" text-anchor="' + anc + '" paint-order="stroke" stroke="' + PAPER + '" stroke-width="3">' + ln.label + '</text>';
+            drawn = true;
+            break;
+          }
+        }
+        if (!drawn) {
+          var cx = Math.min(Math.max(lx + 8, L + 2), R - 2 - w), cy = Math.min(Math.max(ly - 7, T + 12), B - 4);
+          boxes.push({ x1: cx, y1: cy - 10, x2: cx + w, y2: cy + 3 });
+          s += '<text x="' + cx + '" y="' + cy + '" font-size="' + fs + '" font-weight="700" fill="' + (ln.color || INK) + '" text-anchor="start" paint-order="stroke" stroke="' + PAPER + '" stroke-width="3">' + ln.label + '</text>';
+        }
+      }
+    });
+
+    (cfg.marks || []).forEach(function (m) {
+      var mx = X(m.x), my = Y(m.y);
+      s += '<circle cx="' + mx + '" cy="' + my + '" r="4" fill="' + (m.color || GLD) + '" stroke="' + INK + '" stroke-width="1"/>';
+      if (m.label) {
+        var w = tw(m.label, 10.5), mdrawn = false;
+        var tries = [[9, -8, 'start'], [-9, -8, 'end'], [9, 14, 'start'], [-9, 14, 'end']];
+        for (var k = 0; k < tries.length; k++) {
+          var dx = tries[k][0], dy = tries[k][1], anc = tries[k][2];
+          var x1 = anc === 'start' ? mx + dx : mx + dx - w;
+          var box = { x1: x1, y1: my + dy - 10, x2: x1 + w, y2: my + dy + 3 };
+          var inside = box.x1 >= L + 2 && box.x2 <= R - 2 && box.y1 >= T + 2 && box.y2 <= B - 2;
+          if (inside && !hits(box)) {
+            boxes.push(box);
+            s += '<text x="' + (mx + dx) + '" y="' + (my + dy) + '" font-size="10.5" fill="' + INK + '" text-anchor="' + anc + '" paint-order="stroke" stroke="' + PAPER + '" stroke-width="3">' + m.label + '</text>';
+            mdrawn = true;
+            break;
+          }
+        }
+        if (!mdrawn) {
+          var nx = Math.min(Math.max(mx + 9, L + 2), R - 2 - w), ny = Math.min(Math.max(my - 8, T + 12), B - 4);
+          boxes.push({ x1: nx, y1: ny - 10, x2: nx + w, y2: ny + 3 });
+          s += '<text x="' + nx + '" y="' + ny + '" font-size="10.5" fill="' + INK + '" text-anchor="start" paint-order="stroke" stroke="' + PAPER + '" stroke-width="3">' + m.label + '</text>';
+        }
+      }
+    });
+    s += '</svg>';
+    return s;
+  }
+  return { svg: svg, ar: ar };
+})();
+
 /* مولّد المسائل — كل فكرة بتتولّد بأرقام جديدة في كل مرة (b1–b4).
    كل سؤال بيطلع مع تفسير الصح + سبب لكل اختيار غلط. */
 window.GEN = (function () {
@@ -850,36 +948,7 @@ window.GEN = (function () {
   function add(id, ch, name, d, hint, make) { ideas.push({ id: id, ch: ch, idea: name, d: d, hint: hint, kind: 'fig', make: make }); }
   var INK = '#2a2118', GRN = '#1f6b4f', RED = '#b0563c', GLD = '#c9a227', GRID = '#e3dccb';
 
-  function svg(cfg) {
-    var W = 330, H = 252, pl = 40, pr = 12, pt = 12, pb = 30;
-    var xmax = cfg.xmax, ymax = cfg.ymax, gx = cfg.gx || 2, gy = cfg.gy || 2;
-    function X(x) { return pl + (x / xmax) * (W - pl - pr); }
-    function Y(y) { return H - pb - (y / ymax) * (H - pt - pb); }
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (cfg.alt || 'رسم بياني') + '" style="direction:ltr">';
-    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fffdf4"/>';
-    for (var x = gx; x <= xmax; x += gx) s += '<line x1="' + X(x) + '" y1="' + Y(0) + '" x2="' + X(x) + '" y2="' + Y(ymax) + '" stroke="' + GRID + '" stroke-width="1"/>';
-    for (var y = gy; y <= ymax; y += gy) s += '<line x1="' + X(0) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="' + GRID + '" stroke-width="1"/>';
-    s += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="' + INK + '" stroke-width="2"/>';
-    s += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="' + INK + '" stroke-width="2"/>';
-    for (var t = gx; t <= xmax; t += gx) s += '<text x="' + X(t) + '" y="' + (Y(0) + 14) + '" font-size="10" fill="' + INK + '" text-anchor="middle">' + ar(t) + '</text>';
-    for (var u = gy; u <= ymax; u += gy) s += '<text x="' + (X(0) - 6) + '" y="' + (Y(u) + 3) + '" font-size="10" fill="' + INK + '" text-anchor="end">' + ar(u) + '</text>';
-    s += '<text x="' + (X(xmax) - 2) + '" y="' + (Y(0) + 26) + '" font-size="10.5" fill="' + GRN + '" text-anchor="end">' + (cfg.xlabel || 'الكمية') + '</text>';
-    s += '<text x="' + (X(0) - 4) + '" y="' + (Y(ymax) + 10) + '" font-size="10.5" fill="' + GRN + '" text-anchor="start">' + (cfg.ylabel || 'السعر') + '</text>';
-    (cfg.lines || []).forEach(function (ln) {
-      var d = ln.pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
-      s += '<path d="' + d + '" fill="none" stroke="' + (ln.color || INK) + '" stroke-width="2.4"' + (ln.dash ? ' stroke-dasharray="6 4"' : '') + '/>';
-      if (ln.label) {
-        var lp = ln.pts[ln.pts.length - 1];
-        s += '<text x="' + (X(lp[0]) - 4) + '" y="' + (Y(lp[1]) - 5) + '" font-size="11" font-weight="700" fill="' + (ln.color || INK) + '" text-anchor="end">' + ln.label + '</text>';
-      }
-    });
-    (cfg.marks || []).forEach(function (m) {
-      s += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4" fill="' + (m.color || GLD) + '" stroke="' + INK + '" stroke-width="1"/>';
-      if (m.label) s += '<text x="' + (X(m.x) + 6) + '" y="' + (Y(m.y) - 7) + '" font-size="10.5" fill="' + INK + '">' + m.label + '</text>';
-    });
-    s += '</svg>';
-    return s;
-  }
+  var svg = window.FIG.svg;
 
   /* 1) توازن الطلب والعرض — نقرأ السعر والكمية */
   add('fig-eq', 'b2', 'قراءة نقطة التوازن من الرسم', 2, 'نقطة التوازن هي تقاطع منحنى الطلب مع منحنى العرض.', function (r) {
@@ -1040,36 +1109,7 @@ window.GEN = (function () {
   function add(id, ch, name, d, hint, make) { ideas.push({ id: id, ch: ch, idea: name, d: d, hint: hint, kind: 'fig', make: make }); }
   var INK = '#2a2118', GRN = '#1f6b4f', RED = '#b0563c', GLD = '#c9a227', GRID = '#e3dccb';
 
-  function svg(cfg) {
-    var W = 330, H = 252, pl = 40, pr = 12, pt = 12, pb = 30;
-    var xmax = cfg.xmax, ymax = cfg.ymax, gx = cfg.gx || 2, gy = cfg.gy || 2;
-    function X(x) { return pl + (x / xmax) * (W - pl - pr); }
-    function Y(y) { return H - pb - (y / ymax) * (H - pt - pb); }
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (cfg.alt || 'رسم بياني') + '" style="direction:ltr">';
-    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fffdf4"/>';
-    for (var x = gx; x <= xmax; x += gx) s += '<line x1="' + X(x) + '" y1="' + Y(0) + '" x2="' + X(x) + '" y2="' + Y(ymax) + '" stroke="' + GRID + '" stroke-width="1"/>';
-    for (var y = gy; y <= ymax; y += gy) s += '<line x1="' + X(0) + '" y1="' + Y(y) + '" x2="' + X(xmax) + '" y2="' + Y(y) + '" stroke="' + GRID + '" stroke-width="1"/>';
-    s += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(xmax) + '" y2="' + Y(0) + '" stroke="' + INK + '" stroke-width="2"/>';
-    s += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(0) + '" y2="' + Y(ymax) + '" stroke="' + INK + '" stroke-width="2"/>';
-    for (var t = gx; t <= xmax; t += gx) s += '<text x="' + X(t) + '" y="' + (Y(0) + 14) + '" font-size="10" fill="' + INK + '" text-anchor="middle">' + ar(t) + '</text>';
-    for (var u = gy; u <= ymax; u += gy) s += '<text x="' + (X(0) - 6) + '" y="' + (Y(u) + 3) + '" font-size="10" fill="' + INK + '" text-anchor="end">' + ar(u) + '</text>';
-    s += '<text x="' + (X(xmax) - 2) + '" y="' + (Y(0) + 26) + '" font-size="10.5" fill="' + GRN + '" text-anchor="end">' + (cfg.xlabel || 'الكمية') + '</text>';
-    s += '<text x="' + (X(0) - 4) + '" y="' + (Y(ymax) + 10) + '" font-size="10.5" fill="' + GRN + '" text-anchor="start">' + (cfg.ylabel || 'السعر') + '</text>';
-    (cfg.lines || []).forEach(function (ln) {
-      var d = ln.pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
-      s += '<path d="' + d + '" fill="none" stroke="' + (ln.color || INK) + '" stroke-width="2.4"' + (ln.dash ? ' stroke-dasharray="6 4"' : '') + '/>';
-      if (ln.label) {
-        var lp = ln.pts[ln.pts.length - 1];
-        s += '<text x="' + (X(lp[0]) - 4) + '" y="' + (Y(lp[1]) - 5) + '" font-size="11" font-weight="700" fill="' + (ln.color || INK) + '" text-anchor="end">' + ln.label + '</text>';
-      }
-    });
-    (cfg.marks || []).forEach(function (m) {
-      s += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4" fill="' + (m.color || GLD) + '" stroke="' + INK + '" stroke-width="1"/>';
-      if (m.label) s += '<text x="' + (X(m.x) + 6) + '" y="' + (Y(m.y) - 7) + '" font-size="10.5" fill="' + INK + '">' + m.label + '</text>';
-    });
-    s += '</svg>';
-    return s;
-  }
+  var svg = window.FIG.svg;
 
   /* 1) منحنى إمكانيات الإنتاج — تكلفة الفرصة البديلة بين نقطتين */
   add('fig-ppf', 'b1', 'تكلفة الفرصة البديلة من منحنى الإمكانيات', 3, 'تكلفة الفرصة للوحدة = التضحية في (ب) ÷ الزيادة في (أ).', function (r) {
@@ -1174,7 +1214,7 @@ window.CORE = (function () {
   function chBook(id) { var c = chOf(id); return c ? c.book : ''; }
   function chFull(id) { var c = chOf(id); return c ? (c.book + ' — فصل ' + c.num + ': ' + c.label) : id; }
   function chTag(id) { var c = chOf(id); return c ? ('فصل ' + c.num + ' — ' + c.short) : id; }
-  function ideasFor(ch, kind) { return IDEAS.filter(function (x) { return x.ch === ch && (!kind || (x.kind || 'calc') === kind); }); }
+  function ideasFor(ch, kind, diff) { return IDEAS.filter(function (x) { return x.ch === ch && (!kind || (x.kind || 'calc') === kind) && (!diff || (x.d || 2) === diff); }); }
   function chaptersOf(mode, cfg) {
     if (mode === 'all') return CHAPTERS.map(function (c) { return c.id; });
     if (mode === 'custom') return (cfg.chapters && cfg.chapters.length) ? cfg.chapters.slice() : CHAPTERS.map(function (c) { return c.id; });
@@ -1184,8 +1224,7 @@ window.CORE = (function () {
   function shuffled(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function seed() { S.seq = (S.seq + 1) % 100000; return (Date.now() % 100000) * 131 + S.seq * 7 + Math.floor(Math.random() * 97); }
 
-  function makeGen(idea) {
-    var sd = seed();
+  function makeGenSeeded(idea, sd) {
     var q = idea.make(G.R(sd));
     q.id = 'g-' + idea.id + '-' + sd;
     q.ch = idea.ch; q.idea = idea.idea; q.src = 'gen';
@@ -1196,6 +1235,7 @@ window.CORE = (function () {
     q.sd = sd;
     return q;
   }
+  function makeGen(idea) { return makeGenSeeded(idea, seed()); }
 
   function theoryPool(chs, types, diff) {
     if (!types.theory) return [];
@@ -1211,8 +1251,8 @@ window.CORE = (function () {
     var diff = cfg.diff || 0;
     var figIdeas = [], calcIdeas = [];
     chs.forEach(function (ch) {
-      if (types.fig) figIdeas = figIdeas.concat(ideasFor(ch, 'fig'));
-      if (types.calc) calcIdeas = calcIdeas.concat(ideasFor(ch, 'calc'));
+      if (types.fig) figIdeas = figIdeas.concat(ideasFor(ch, 'fig', diff));
+      if (types.calc) calcIdeas = calcIdeas.concat(ideasFor(ch, 'calc', diff));
     });
     figIdeas = shuffled(figIdeas); calcIdeas = shuffled(calcIdeas);
     var pool = shuffled(theoryPool(chs, types, diff));
@@ -1249,6 +1289,7 @@ window.CORE = (function () {
   function startExam(cfg) {
     var ex = buildExam(cfg);
     if (!ex.list.length) return null;
+    ex.list.forEach(function (q) { if (q.src === 'new') S.served[q.id] = 1; });
     S.run = {
       id: 'r' + Date.now(), at: Date.now(), mode: cfg.mode,
       chapters: chaptersOf(cfg.mode, cfg), cfg: JSON.parse(JSON.stringify(cfg)),
@@ -1294,13 +1335,35 @@ window.CORE = (function () {
     if (!R) return null;
     var right = 0, answered = 0;
     R.res.forEach(function (x) { if (x) { answered++; if (x.k) right++; } });
-    var rec = { id: R.id, at: R.at, mode: R.mode, chapters: R.chapters, count: R.list.length, answered: answered, right: right, list: R.list, res: R.res };
+    var rec = {
+      id: R.id, at: R.at, mode: R.mode, chapters: R.chapters,
+      count: R.list.length, answered: answered, right: right,
+      items: R.list.map(function (q) { return { id: q.id, src: q.src, ch: q.ch, idea: q.idea, sd: q.sd || 0 }; }),
+      res: R.res.map(function (r) { return r ? { p: r.p, k: r.k } : null; })
+    };
     S.history.unshift(rec);
-    if (S.history.length > 12) S.history = S.history.slice(0, 12);
     S.run = null; save();
     return rec;
   }
   function clearRun() { S.run = null; save(); }
+
+  function hydrate(rec) {
+    if (!rec) return { list: [], res: [] };
+    if (rec.list) return { list: rec.list, res: rec.res || [] };
+    var list = [], res = [];
+    (rec.items || []).forEach(function (it, i) {
+      var q = null;
+      if (it.src === 'new') {
+        for (var k = 0; k < QB.length; k++) if (QB[k].id === it.id) { q = QB[k]; break; }
+      } else {
+        var idea = null;
+        IDEAS.forEach(function (x) { if (!idea && x.ch === it.ch && x.idea === it.idea) idea = x; });
+        if (idea) q = makeGenSeeded(idea, it.sd || 1);
+      }
+      if (q) { list.push(q); res.push((rec.res && rec.res[i]) || null); }
+    });
+    return { list: list, res: res };
+  }
 
   function practiceIdea(ch, ideaName) {
     var idea = null;
@@ -1353,8 +1416,8 @@ window.CORE = (function () {
     S: S, save: save, CHAPTERS: CHAPTERS, IDEAS: IDEAS, QB: QB,
     chLabel: chLabel, chN: chN, chBook: chBook, chFull: chFull, chTag: chTag, ideasFor: ideasFor, chaptersOf: chaptersOf,
     buildExam: buildExam, startExam: startExam, answer: answer, finishExam: finishExam,
-    clearRun: clearRun, practiceIdea: practiceIdea, chapterStats: chapterStats,
-    ideaStats: ideaStats, totals: totals, resetTheoryCycle: resetTheoryCycle, makeGen: makeGen, practiceCount: practiceCount
+    clearRun: clearRun, hydrate: hydrate, practiceIdea: practiceIdea, chapterStats: chapterStats,
+    ideaStats: ideaStats, totals: totals, resetTheoryCycle: resetTheoryCycle, makeGen: makeGen, makeGenSeeded: makeGenSeeded, practiceCount: practiceCount
   };
 })();
 
@@ -1493,6 +1556,12 @@ window.CORE = (function () {
     for (var k in S.cfg) cfg[k] = S.cfg[k];
     cfg.mode = mode || 'chapter';
     var run = C.startExam(cfg);
+    if (!run && cfg.diff) {
+      var c2 = JSON.parse(JSON.stringify(cfg));
+      c2.diff = 0;
+      run = C.startExam(c2);
+      if (run) toast('مفيش أسئلة كفاية بالمستوى ده، جبنالك من كل المستويات.');
+    }
     if (!run) { toast('مفيش أسئلة متاحة بالإعدادات دي. غيّر النوع أو الصعوبة.'); return; }
     go('exam');
   }
@@ -1791,7 +1860,7 @@ window.CORE = (function () {
             h('div', { class: 'small muted', text: dateStr(rec.at) + ' — ' + rec.right + '/' + rec.count })
           ]),
           h('span', { class: 'pill ' + st.c, text: p + '٪' }),
-          h('button', { class: 'btn small light', text: 'مراجعة', onclick: function () { go('review', { list: rec.list, res: rec.res, title: 'مراجعة امتحان ' + dateStr(rec.at) }); } })
+          h('button', { class: 'btn small light', text: 'مراجعة', onclick: function () { var hd = C.hydrate(rec); go('review', { list: hd.list, res: hd.res, title: 'مراجعة امتحان ' + dateStr(rec.at) }); } })
         ])
       ]));
     });
