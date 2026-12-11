@@ -1347,6 +1347,37 @@ window.CORE = (function () {
     });
   }
 
+  function sigOf(q) {
+    var o = (q.o || ['صح', 'خطأ']).map(String).sort().join('~');
+    return String(q.q).replace(/\s+/g, ' ').trim() + '|' + o + '|' + (q.fig || '');
+  }
+
+  function recentSigs(n) {
+    var out = {}, count = 0, rebuilt = 0;
+    for (var h = 0; h < S.history.length && count < n; h++) {
+      var rec = S.history[h];
+      if (!rec) continue;
+      count++;
+      if (rec.sigs && rec.sigs.length) {
+        rec.sigs.forEach(function (s) { if (s) out[s] = 1; });
+        continue;
+      }
+      if (rebuilt >= 3) continue;
+      rebuilt++;
+      if (rec.list) {
+        rec.list.forEach(function (q) { if (q && q.src === 'gen') out[sigOf(q)] = 1; });
+        continue;
+      }
+      (rec.items || []).forEach(function (it) {
+        if (!it || it.src !== 'gen') return;
+        var idea = null;
+        IDEAS.forEach(function (x) { if (!idea && x.ch === it.ch && x.idea === it.idea) idea = x; });
+        if (idea) out[sigOf(makeGenSeeded(idea, it.sd || 1))] = 1;
+      });
+    }
+    return out;
+  }
+
   function buildExam(cfg) {
     var chs = chaptersOf(cfg.mode, cfg);
     var N = cfg.count || 10;
@@ -1359,33 +1390,50 @@ window.CORE = (function () {
     });
     figIdeas = shuffled(figIdeas); calcIdeas = shuffled(calcIdeas);
     var pool = shuffled(theoryPool(chs, types, diff));
+    var list = [], used = {}, usedSig = recentSigs(10);
+
+    function takeGen(idea, tries) {
+      for (var t = 0; t < (tries || 6); t++) {
+        var q = makeGen(idea);
+        if (used[q.id]) continue;
+        var s = sigOf(q);
+        if (usedSig[s]) continue;
+        usedSig[s] = 1;
+        used[q.id] = 1;
+        return q;
+      }
+      return null;
+    }
+    function fillFrom(ideasArr, want) {
+      var got = 0, guard = 0, limit = want * 12 + 24;
+      while (got < want && guard++ < limit) {
+        var progressed = false;
+        for (var i = 0; i < ideasArr.length && got < want; i++) {
+          var q = takeGen(ideasArr[i], 6);
+          if (q) { list.push(q); got++; progressed = true; }
+        }
+        if (!progressed) break;
+      }
+      return got;
+    }
+
     var wantFig = figIdeas.length ? Math.max(1, Math.round(N * 0.2)) : 0;
     var wantCalc = calcIdeas.length ? Math.max(1, Math.round(N * 0.35)) : 0;
     if (!types.theory) { wantFig = figIdeas.length ? Math.round(N * 0.35) : 0; wantCalc = N - wantFig; }
     var wantTheory = Math.max(0, N - wantFig - wantCalc);
-    var list = [], used = {};
+
     var takeT = Math.min(wantTheory, pool.length);
     for (var i = 0; i < takeT; i++) { list.push(pool[i]); used[pool[i].id] = 1; }
-    var short = wantTheory - takeT;
-    var fi = 0, ci = 0;
-    var takeF = Math.min(wantFig + Math.ceil(short / 2), figIdeas.length);
-    for (var j = 0; j < takeF; j++) { var qf = makeGen(figIdeas[fi++]); if (!used[qf.id]) { list.push(qf); used[qf.id] = 1; } }
-    var takeC = Math.min(wantCalc + (short - Math.ceil(short / 2)), calcIdeas.length);
-    for (var k = 0; k < takeC; k++) { var qc = makeGen(calcIdeas[ci++]); if (!used[qc.id]) { list.push(qc); used[qc.id] = 1; } }
-    // كمّل النقص من بنك النظري الأول، وبعدين من مولّد المسائل والرسم
+    fillFrom(figIdeas, Math.min(wantFig, Math.max(0, N - list.length)));
+    fillFrom(calcIdeas, Math.min(wantCalc, Math.max(0, N - list.length)));
     var ti = takeT;
     while (list.length < N && ti < pool.length) { var qt = pool[ti++]; if (!used[qt.id]) { list.push(qt); used[qt.id] = 1; } }
-    var guard = 0;
-    while (list.length < N && guard++ < 400) {
-      var extra = (fi < figIdeas.length) ? figIdeas[fi++] : (ci < calcIdeas.length ? calcIdeas[ci++] : null);
-      if (!extra) break;
-      var q3 = makeGen(extra);
-      if (!used[q3.id]) { list.push(q3); used[q3.id] = 1; }
-    }
+    var allIdeas = shuffled(figIdeas.concat(calcIdeas));
+    if (list.length < N && allIdeas.length) fillFrom(allIdeas, N - list.length);
     shuffled(list);
     var note = '';
     if (wantTheory > 0 && pool.length === 0) note = 'الأسئلة النظرية الجديدة خلصت في النطاق ده، فبقية الامتحانات مسائل ورسم بياني بأرقام جديدة. من الإعدادات تقدر تبدأ دورة جديدة من بنك النظري.';
-    else if (list.length < N) note = 'الأسئلة المتاحة أقل من العدد المطلوب في النطاق ده.';
+    else if (list.length < N) note = 'مفيش أسئلة جديدة كفاية في النطاق ده من غير تكرار؛ المتاح ' + list.length + ' من ' + N + '.';
     return { list: list.slice(0, N).map(shuffleOpts), note: note };
   }
 
@@ -1442,6 +1490,7 @@ window.CORE = (function () {
       id: R.id, at: R.at, mode: R.mode, chapters: R.chapters,
       count: R.list.length, answered: answered, right: right,
       items: R.list.map(function (q) { return { id: q.id, src: q.src, ch: q.ch, idea: q.idea, sd: q.sd || 0, pm: q.pm || null }; }),
+      sigs: R.list.map(function (q) { return q.src === 'gen' ? sigOf(q) : ''; }),
       res: R.res.map(function (r) { return r ? { p: r.p, k: r.k } : null; })
     };
     S.history.unshift(rec);
