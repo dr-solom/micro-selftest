@@ -419,7 +419,7 @@ window.FIG = (function () {
     s += '<text x="' + R + '" y="' + (B + 30) + '" font-size="10.5" fill="' + GRN + '" text-anchor="end">' + xl + '</text>';
 
     var boxes = [];
-    function keep(b) { boxes.push({ x1: b.x1 - 1.5, y1: b.y1 - 1.5, x2: b.x2 + 1.5, y2: b.y2 + 1.5 }); }
+    function keep(b) { boxes.push({ x1: b.x1 - 3, y1: b.y1 - 3, x2: b.x2 + 3, y2: b.y2 + 3 }); }
     keep(boxOf(R, B + 30, tw(xl, 10.5), 10.5, 'end'));
 
     var segs = [];
