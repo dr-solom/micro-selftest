@@ -1301,6 +1301,29 @@ window.CORE = (function () {
     return [cfg.ch];
   }
   function passDiff(q, diff) { return !diff || q.d === diff; }
+  function applyPerm(q, idx) {
+    var o = (q.o || ['صح', 'خطأ']).slice(), w = q.w ? q.w.slice() : null;
+    if (!idx || idx.length !== o.length) return q;
+    var no = [], nw = w ? [] : null, na = -1;
+    idx.forEach(function (orig, i) {
+      no.push(o[orig]);
+      if (nw) nw.push(w[orig] || '');
+      if (orig === q.a) na = i;
+    });
+    var c = {};
+    for (var k in q) c[k] = q[k];
+    c.o = no;
+    if (nw) c.w = nw;
+    c.a = na;
+    c.pm = idx.slice();
+    return c;
+  }
+  function shuffleOpts(q) {
+    var o = q.o || ['صح', 'خطأ'];
+    var idx = o.map(function (_, i) { return i; });
+    return applyPerm(q, shuffled(idx));
+  }
+
   function shuffled(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function seed() { S.seq = (S.seq + 1) % 100000; return (Date.now() % 100000) * 131 + S.seq * 7 + Math.floor(Math.random() * 97); }
 
@@ -1363,7 +1386,7 @@ window.CORE = (function () {
     var note = '';
     if (wantTheory > 0 && pool.length === 0) note = 'الأسئلة النظرية الجديدة خلصت في النطاق ده، فبقية الامتحانات مسائل ورسم بياني بأرقام جديدة. من الإعدادات تقدر تبدأ دورة جديدة من بنك النظري.';
     else if (list.length < N) note = 'الأسئلة المتاحة أقل من العدد المطلوب في النطاق ده.';
-    return { list: list.slice(0, N), note: note };
+    return { list: list.slice(0, N).map(shuffleOpts), note: note };
   }
 
   function startExam(cfg) {
@@ -1418,7 +1441,7 @@ window.CORE = (function () {
     var rec = {
       id: R.id, at: R.at, mode: R.mode, chapters: R.chapters,
       count: R.list.length, answered: answered, right: right,
-      items: R.list.map(function (q) { return { id: q.id, src: q.src, ch: q.ch, idea: q.idea, sd: q.sd || 0 }; }),
+      items: R.list.map(function (q) { return { id: q.id, src: q.src, ch: q.ch, idea: q.idea, sd: q.sd || 0, pm: q.pm || null }; }),
       res: R.res.map(function (r) { return r ? { p: r.p, k: r.k } : null; })
     };
     S.history.unshift(rec);
@@ -1440,7 +1463,11 @@ window.CORE = (function () {
         IDEAS.forEach(function (x) { if (!idea && x.ch === it.ch && x.idea === it.idea) idea = x; });
         if (idea) q = makeGenSeeded(idea, it.sd || 1);
       }
-      if (q) { list.push(q); res.push((rec.res && rec.res[i]) || null); }
+      if (q) {
+        if (it.pm) q = applyPerm(q, it.pm);
+        list.push(q);
+        res.push((rec.res && rec.res[i]) || null);
+      }
     });
     return { list: list, res: res };
   }
@@ -1453,11 +1480,11 @@ window.CORE = (function () {
       if (!fresh.length) fresh = QB.filter(function (q) { return q.ch === ch && q.idea === ideaName; });
       if (!fresh.length) return null;
       var tlist = shuffled(fresh).slice(0, 4);
-      return { id: 'p' + Date.now(), at: Date.now(), mode: 'practice', chapters: [ch], count: tlist.length, list: tlist, res: tlist.map(function () { return null; }), i: 0, note: 'أسئلة على نفس الفكرة من بنك النظري.', practice: { ch: ch, idea: ideaName } };
+      return { id: 'p' + Date.now(), at: Date.now(), mode: 'practice', chapters: [ch], count: tlist.length, list: tlist.map(shuffleOpts), res: tlist.map(function () { return null; }), i: 0, note: 'أسئلة على نفس الفكرة من بنك النظري.', practice: { ch: ch, idea: ideaName } };
     }
     var list = [];
     for (var i = 0; i < 4; i++) list.push(makeGen(idea));
-    return { id: 'p' + Date.now(), at: Date.now(), mode: 'practice', chapters: [ch], count: 4, list: list, res: [null, null, null, null], i: 0, note: '٤ أسئلة على نفس الفكرة بأرقام مختلفة.', practice: { ch: ch, idea: ideaName } };
+    return { id: 'p' + Date.now(), at: Date.now(), mode: 'practice', chapters: [ch], count: 4, list: list.map(shuffleOpts), res: [null, null, null, null], i: 0, note: '٤ أسئلة على نفس الفكرة بأرقام مختلفة.', practice: { ch: ch, idea: ideaName } };
   }
 
   function chapterStats() {
@@ -1497,7 +1524,7 @@ window.CORE = (function () {
     chLabel: chLabel, chN: chN, chBook: chBook, chFull: chFull, chTag: chTag, ideasFor: ideasFor, chaptersOf: chaptersOf,
     buildExam: buildExam, startExam: startExam, answer: answer, finishExam: finishExam,
     clearRun: clearRun, hydrate: hydrate, practiceIdea: practiceIdea, chapterStats: chapterStats,
-    ideaStats: ideaStats, totals: totals, resetTheoryCycle: resetTheoryCycle, makeGen: makeGen, makeGenSeeded: makeGenSeeded, practiceCount: practiceCount
+    ideaStats: ideaStats, totals: totals, resetTheoryCycle: resetTheoryCycle, makeGen: makeGen, makeGenSeeded: makeGenSeeded, shuffleOpts: shuffleOpts, practiceCount: practiceCount
   };
 })();
 
