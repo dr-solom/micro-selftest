@@ -16,7 +16,7 @@ window.FIG = (function () {
     try {
       if (!_mctx) {
         var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        s.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:visible');
+        s.setAttribute('style', 'position:fixed;left:0;top:0;width:10px;height:10px;overflow:visible;opacity:0;pointer-events:none');
         try { s.style.fontFamily = window.getComputedStyle(document.body).fontFamily; } catch (e) {}
         var tx = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         s.appendChild(tx);
